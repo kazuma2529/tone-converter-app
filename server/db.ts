@@ -85,4 +85,41 @@ export async function getUser(id: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+import { conversions, Conversion, InsertConversion } from "../drizzle/schema";
+import { desc } from "drizzle-orm";
+
+export async function createConversion(conversion: InsertConversion): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create conversion: database not available");
+    return;
+  }
+
+  try {
+    await db.insert(conversions).values(conversion);
+  } catch (error) {
+    console.error("[Database] Failed to create conversion:", error);
+    throw error;
+  }
+}
+
+export async function getUserConversions(userId: string): Promise<Conversion[]> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get conversions: database not available");
+    return [];
+  }
+
+  try {
+    const result = await db
+      .select()
+      .from(conversions)
+      .where(eq(conversions.userId, userId))
+      .orderBy(desc(conversions.createdAt))
+      .limit(50);
+    return result;
+  } catch (error) {
+    console.error("[Database] Failed to get conversions:", error);
+    throw error;
+  }
+}

@@ -18,4 +18,15 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+// Conversion history table
+export const conversions = mysqlTable("conversions", {
+  id: varchar("id", { length: 64 }).primaryKey(),
+  userId: varchar("userId", { length: 64 }).notNull(),
+  originalText: text("originalText").notNull(),
+  convertedText: text("convertedText").notNull(),
+  targetAudience: varchar("targetAudience", { length: 64 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow(),
+});
+
+export type Conversion = typeof conversions.$inferSelect;
+export type InsertConversion = typeof conversions.$inferInsert;
